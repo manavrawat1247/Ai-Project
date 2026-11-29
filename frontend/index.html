@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backbenchers Café</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            espresso: '#1a0e0a',
+            primary: '#6d4c41',
+            accent: '#c66a00',
+            terracotta: '#c4704b',
+            cream: '#f5f0e6',
+            paper: '#ebe3d5',
+            olive: '#7a8450',
+            charcoal: '#2d2926',
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            body: ['"Inter"', 'system-ui', 'sans-serif'],
+            hand: ['"Caveat"', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: 'Inter', system-ui, sans-serif;
+      background: #f5f0e6; color: #2d2926; overflow-x: hidden;
+    }
+    /* Subtle paper grain overlay */
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9000;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f5f0e6; }
+    ::-webkit-scrollbar-thumb { background: #6d4c41; border-radius: 3px; }
+
+    /* ---- INTRO ---- */
+    #intro {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #1a0e0a;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    #intro .intro-text { font-family: 'Playfair Display', serif; color: #f5f0e6; font-size: clamp(2rem, 5vw, 3.5rem); opacity: 0; }
+    #intro .intro-line { width: 220px; height: 2px; background: #c66a00; transform: scaleX(0); transform-origin: left; }
+    #intro .intro-brand { font-family: 'Playfair Display', serif; color: #f5f0e6; font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900; text-align: center; line-height: 1.05; opacity: 0; transform: translateY(20px); }
+    #intro .intro-sub { font-family: 'Inter', sans-serif; color: #c66a00; font-size: 0.85rem; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0; margin-top: 0.75rem; }
+
+    /* ---- NAV ---- */
+    #navbar {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 2.5rem;
+      transition: all 0.4s ease;
+      background: transparent;
+    }
+    #navbar.scrolled {
+      background: rgba(245,240,230,0.92);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 1px 20px rgba(0,0,0,0.08);
+      padding: 0.75rem 2.5rem;
+    }
+    #navbar .logo { font-family: 'Playfair Display', serif; font-weight: 900; font-size: 1.35rem; color: #6d4c41; letter-spacing: 0.05em; cursor: pointer; }
+    #navbar .nav-links { display: flex; align-items: center; }
+    #navbar .nav-links a {
+      font-family: 'Inter', sans-serif; font-size: 0.78rem; font-weight: 500; color: #2d2926;
+      text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase;
+      position: relative; padding-bottom: 2px; margin-left: 1.75rem;
+      transition: color 0.3s;
+    }
+    #navbar .nav-links a::after {
+      content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1.5px;
+      background: #c66a00; transition: width 0.3s ease;
+    }
+    #navbar .nav-links a:hover { color: #c66a00; }
+    #navbar .nav-links a:hover::after { width: 100%; }
+    #navbar .order-btn {
+      font-family: 'Inter', sans-serif; font-size: 0.78rem; font-weight: 600; color: #f5f0e6;
+      background: #6d4c41; padding: 0.55rem 1.25rem; border-radius: 2px; border: none;
+      letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+      transition: background 0.3s, transform 0.2s; margin-left: 2rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    #navbar .order-btn:hover { background: #c66a00; transform: translateY(-1px); }
+
+    /* ---- HERO ---- */
+    #hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 6.5rem 2.5rem 4rem;
+      position: relative; overflow: hidden;
+      background: linear-gradient(180deg, #f5f0e6 0%, #ebe3d5 100%);
+    }
+    .hero-container {
+      max-width: 1200px; width: 100%; margin: 0 auto;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3rem; align-items: center;
+    }
+    #hero .hero-headline {
+      font-family: 'Playfair Display', serif; font-weight: 900;
+      font-size: clamp(3rem, 6.5vw, 5.8rem); line-height: 0.94;
+      color: #2d2926; margin: 0;
+    }
+    #hero .hero-headline .accent { color: #c66a00; }
+    #hero .hero-sub {
+      font-family: 'Inter', sans-serif; font-size: 1.05rem;
+      color: #6d4c41; margin-top: 1.5rem; font-weight: 500;
+    }
+    #hero .hero-tagline {
+      font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.05rem;
+      color: #c66a00; margin-top: 0.5rem;
+    }
+    .hero-buttons { display: flex; gap: 1rem; margin-top: 2.25rem; flex-wrap: wrap; }
+    .btn-primary {
+      font-family: 'Inter', sans-serif; font-size: 0.78rem; font-weight: 600;
+      background: #6d4c41; color: #f5f0e6; padding: 0.9rem 2rem; border: none;
+      letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .btn-primary:hover { background: #c66a00; transform: translateY(-2px); }
+    .btn-outline {
+      font-family: 'Inter', sans-serif; font-size: 0.78rem; font-weight: 600;
+      background: transparent; color: #6d4c41; padding: 0.9rem 2rem;
+      border: 1.5px solid #6d4c41; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-outline:hover { background: #6d4c41; color: #f5f0e6; transform: translateY(-2px); }
+
+    /* Hero visual & parallax elements */
+    .hero-visual {
+      position: relative; display: flex; justify-content: center; align-items: center;
+    }
+    .hero-photo-frame {
+      position: relative; width: 100%; max-width: 440px; aspect-ratio: 4/5;
+      overflow: hidden; box-shadow: 0 25px 60px rgba(26,14,10,0.22);
+      border: 8px solid #f5f0e6;
+    }
+    .hero-photo-frame img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hero-photo-frame:hover img { transform: scale(1.05); }
+    .hero-stamp {
+      position: absolute; top: -18px; right: -14px; z-index: 5;
+      border: 2.5px solid #c66a00; color: #c66a00;
+      font-family: 'Inter', sans-serif; font-weight: 800; font-size: 0.72rem;
+      letter-spacing: 0.18em; padding: 0.35rem 0.75rem;
+      transform: rotate(10deg); background: rgba(245,240,230,0.92);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .hero-note {
+      position: absolute; bottom: -20px; left: -24px; z-index: 5;
+      background: #fffdf8; padding: 1rem 1.25rem;
+      border-left: 3px solid #c66a00;
+      box-shadow: 0 12px 30px rgba(26,14,10,0.14);
+      transform: rotate(-3deg); max-width: 210px;
+    }
+    .hero-note p {
+      font-family: 'Caveat', cursive; font-size: 1.25rem; color: #2d2926; margin: 0; line-height: 1.2;
+    }
+    .steam-overlay {
+      position: absolute; top: 12%; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 14px; pointer-events: none; z-index: 4;
+    }
+    .steam-overlay span {
+      display: block; width: 4px; background: rgba(255,255,255,0.45); border-radius: 50%;
+      filter: blur(2px);
+      animation: steamAnim 2.6s ease-in-out infinite;
+    }
+    .steam-overlay span:nth-child(1) { height: 42px; animation-delay: 0s; }
+    .steam-overlay span:nth-child(2) { height: 56px; animation-delay: 0.5s; }
+    .steam-overlay span:nth-child(3) { height: 36px; animation-delay: 1s; }
+    @keyframes steamAnim {
+      0% { opacity: 0; transform: translateY(10px) scaleY(0.8); }
+      50% { opacity: 0.75; transform: translateY(-22px) scaleY(1.25); }
+      100% { opacity: 0; transform: translateY(-50px) scaleY(1.4); }
+    }
+
+    /* ---- MARQUEE ---- */
+    #marquee {
+      background: #1a0e0a; color: #f5f0e6; padding: 1rem 0; overflow: hidden; white-space: nowrap;
+      border-top: 1px solid rgba(245,240,230,0.1); border-bottom: 1px solid rgba(245,240,230,0.1);
+    }
+    .marquee-track { display: inline-flex; animation: marqueeScroll 22s linear infinite; }
+    .marquee-track span {
+      font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500;
+      letter-spacing: 0.15em; text-transform: uppercase; padding: 0 2rem;
+    }
+    .marquee-track .dot { color: #c66a00; }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ---- PHILOSOPHY ---- */
+    #philosophy {
+      background: #1a0e0a; color: #f5f0e6; padding: 8rem 2rem; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    #philosophy .philo-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      opacity: 0.16; pointer-events: none;
+    }
+    #philosophy .philo-inner { position: relative; z-index: 2; }
+    #philosophy h2 {
+      font-family: 'Playfair Display', serif; font-weight: 900;
+      font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1.05; margin: 0;
+    }
+    #philosophy p {
+      font-family: 'Inter', sans-serif; font-size: 1rem; color: rgba(245,240,230,0.78);
+      max-width: 600px; margin: 2rem auto 0; line-height: 1.8;
+    }
+    #philosophy .handwritten {
+      font-family: 'Caveat', cursive; color: #c66a00;
+      font-size: 1.75rem; margin-top: 1.5rem;
+    }
+
+    /* ---- COFFEE BREAK ---- */
+    #coffee-break {
+      background: #ebe3d5; padding: 6rem 2rem; text-align: center;
+    }
+    #coffee-break h2 { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: #2d2926; margin-bottom: 0.5rem; }
+    .cup-interactive {
+      width: 120px; height: 140px; margin: 2rem auto; position: relative; cursor: pointer;
+      border: 3.5px solid #6d4c41; border-top: none; border-radius: 0 0 22px 22px;
+      overflow: hidden; transition: transform 0.2s; background: rgba(255,255,255,0.4);
+    }
+    .cup-interactive:hover { transform: scale(1.05); }
+    .cup-liquid {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(180deg, #8b5e3c 0%, #4a2e22 100%);
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cup-handle {
+      position: absolute; right: -20px; top: 22px;
+      width: 20px; height: 46px; border: 3.5px solid #6d4c41;
+      border-left: none; border-radius: 0 14px 14px 0;
+    }
+    .sip-message {
+      font-family: 'Caveat', cursive;
+      color: #c66a00; font-size: 1.7rem; margin-top: 0.75rem; min-height: 2rem;
+    }
+
+    /* ---- MENU ---- */
+    #menu { padding: 6rem 2rem; max-width: 1180px; margin: 0 auto; }
+    #menu h2 {
+      font-family: 'Playfair Display', serif; font-weight: 900;
+      font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1; margin-bottom: 2.5rem;
+    }
+    .menu-categories {
+      display: flex; gap: 0.75rem; margin-bottom: 3rem; flex-wrap: wrap;
+    }
+    .menu-categories button {
+      font-family: 'Inter', sans-serif; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.55rem 1.25rem; border: 1.5px solid #6d4c41; background: transparent;
+      color: #6d4c41; cursor: pointer; transition: all 0.3s;
+    }
+    .menu-categories button.active, .menu-categories button:hover {
+      background: #6d4c41; color: #f5f0e6;
+    }
+    .menu-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+    .menu-item {
+      background: #ebe3d5; position: relative; overflow: hidden;
+      transition: transform 0.35s ease, box-shadow 0.35s ease; cursor: pointer;
+      display: flex; flex-direction: column;
+    }
+    .menu-item:hover { transform: translateY(-6px); box-shadow: 0 14px 35px rgba(26,14,10,0.12); }
+    .menu-img-wrap {
+      width: 100%; height: 220px; overflow: hidden; position: relative;
+    }
+    .menu-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .menu-item:hover .menu-img-wrap img { transform: scale(1.08); }
+    .menu-body { padding: 1.5rem 1.75rem 1.75rem; position: relative; flex: 1; }
+    .menu-item h3 {
+      font-family: 'Playfair Display', serif; font-weight: 700;
+      font-size: 1.3rem; margin: 0 0 0.25rem; padding-right: 2.5rem;
+    }
+    .menu-item .price {
+      font-family: 'Inter', sans-serif; font-weight: 700; font-size: 1.05rem;
+      color: #c66a00; margin: 0;
+    }
+    .menu-item .desc {
+      font-family: 'Inter', sans-serif; font-size: 0.85rem; color: #6d4c41;
+      margin-top: 0.6rem; line-height: 1.6; font-style: italic;
+    }
+    .menu-item .add-btn {
+      position: absolute; top: 1.35rem; right: 1.35rem;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #6d4c41; color: #f5f0e6; border: none; font-size: 1.25rem;
+      cursor: pointer; transition: background 0.3s, transform 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .menu-item .add-btn:hover { background: #c66a00; transform: scale(1.15); }
+
+    /* ---- SCROLL SEQUENCE ---- */
+    #scroll-sequence { height: 400vh; position: relative; }
+    .scroll-pin {
+      position: sticky; top: 0; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: #1a0e0a; color: #f5f0e6; overflow: hidden;
+    }
+    .seq-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0; transform: scale(1.08);
+      filter: brightness(0.42);
+    }
+    .scroll-step {
+      position: relative; z-index: 3; text-align: center;
+      font-family: 'Playfair Display', serif; padding: 0 2rem;
+    }
+    .scroll-step-wrap {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .scroll-step .step-num {
+      font-family: 'Inter', sans-serif; font-size: 0.8rem;
+      letter-spacing: 0.25em; text-transform: uppercase; color: #c66a00; font-weight: 600;
+    }
+    .scroll-step h3 { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900; margin: 0.5rem 0; }
+    .scroll-step p { font-size: 1.05rem; color: rgba(245,240,230,0.85); max-width: 440px; margin: 0 auto; font-family: 'Inter', sans-serif; }
+
+    /* ---- STORY ---- */
+    #story { padding: 8rem 2rem; max-width: 1050px; margin: 0 auto; }
+    #story h2 {
+      font-family: 'Playfair Display', serif; font-weight: 900;
+      font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.05; margin-bottom: 1.5rem;
+    }
+    .timeline-item {
+      display: grid; grid-template-columns: 110px 1fr 220px; gap: 2rem;
+      margin-bottom: 3.5rem; align-items: center;
+      border-bottom: 1px solid rgba(109,76,65,0.18); padding-bottom: 2.5rem;
+    }
+    .timeline-year {
+      font-family: 'Playfair Display', serif; font-weight: 900;
+      font-size: 2.2rem; color: #c66a00;
+    }
+    .timeline-content h3 {
+      font-family: 'Inter', sans-serif; font-weight: 700; font-size: 1rem;
+      text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 0.5rem;
+    }
+    .timeline-content p {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      color: #6d4c41; margin: 0; font-size: 1.05rem;
+    }
+    .timeline-thumb {
+      width: 220px; height: 140px; overflow: hidden;
+      box-shadow: 0 10px 25px rgba(26,14,10,0.12);
+    }
+    .timeline-thumb img {
+      width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;
+    }
+    .timeline-item:hover .timeline-thumb img { transform: scale(1.07); }
+
+    /* ---- HORIZONTAL PHOTO STORY ---- */
+    #gallery-section {
+      background: #1a0e0a; color: #f5f0e6; overflow: hidden; padding: 5rem 0;
+    }
+    .gallery-header {
+      max-width: 1180px; margin: 0 auto 3rem; padding: 0 2rem;
+      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;
+    }
+    .gallery-header h2 {
+      font-family: 'Playfair Display', serif; font-weight: 900;
+      font-size: clamp(2.2rem, 5vw, 3.8rem); margin: 0; line-height: 1;
+    }
+    .gallery-track {
+      display: flex; gap: 2rem; padding: 0 2.5rem; width: max-content;
+    }
+    .gallery-card {
+      width: 340px; flex-shrink: 0;
+    }
+    .gallery-card .g-img {
+      width: 100%; height: 400px; overflow: hidden;
+      border: 6px solid #2d2926;
+    }
+    .gallery-card img {
+      width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease;
+    }
+    .gallery-card:hover img { transform: scale(1.06); }
+    .gallery-card .g-cap {
+      font-family: 'Caveat', cursive; font-size: 1.45rem; color: #c66a00;
+      margin-top: 0.75rem;
+    }
+
+    /* ---- TESTIMONIALS ---- */
+    #testimonials {
+      background: #ebe3d5; padding: 6rem 2rem; text-align: center; overflow: hidden;
+    }
+    .testimonial-quote {
+      font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-weight: 700; color: #2d2926; max-width: 720px; margin: 0 auto; line-height: 1.4;
+    }
+    .testimonial-author {
+      font-family: 'Inter', sans-serif; font-size: 0.85rem; color: #6d4c41;
+      margin-top: 1.5rem; font-style: italic;
+    }
+    .testimonial-stars { color: #c66a00; font-size: 1.2rem; margin-top: 0.5rem; }
+
+    /* ---- SEAT PICKER ---- */
+    #seat-picker { padding: 6rem 2rem; text-align: center; }
+    #seat-picker h2 {
+      font-family: 'Playfair Display', serif; font-weight: 900;
+      font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 3rem;
+    }
+    .seat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; max-width: 980px; margin: 0 auto; }
+    .seat-card {
+      background: #ebe3d5; padding: 2rem; cursor: pointer;
+      transition: all 0.3s; border: 2px solid transparent; text-align: left;
+    }
+    .seat-card:hover { border-color: #c66a00; transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+    .seat-card.selected { border-color: #c66a00; background: #1a0e0a; color: #f5f0e6; }
+    .seat-card h3 { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.2rem; margin: 0 0 0.5rem; }
+    .seat-card p { font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.9rem; color: #6d4c41; margin: 0; }
+    .seat-card.selected p { color: #c66a00; }
+
+    /* ---- VISIT ---- */
+    #visit { background: #1a0e0a; color: #f5f0e6; padding: 6rem 2rem; }
+    #visit h2 {
+      font-family: 'Playfair Display', serif; font-weight: 900;
+      font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; margin-bottom: 1.5rem;
+    }
+    .visit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; max-width: 1050px; margin: 0 auto; align-items: center; }
+    .visit-info p { font-family: 'Inter', sans-serif; font-size: 0.95rem; color: rgba(245,240,230,0.75); line-height: 1.8; }
+    .open-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase; color: #7a8450;
+    }
+    .open-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #7a8450; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .visit-photo {
+      position: relative; height: 360px; overflow: hidden;
+      border: 6px solid #2d2926;
+    }
+    .visit-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .visit-pin {
+      position: absolute; bottom: 1rem; left: 1rem;
+      background: rgba(26,14,10,0.88); color: #f5f0e6; padding: 0.65rem 1rem;
+      font-family: 'Inter', sans-serif; font-size: 0.78rem; letter-spacing: 0.08em;
+      border-left: 3px solid #c66a00;
+    }
+
+    /* ---- CONTACT FORM ---- */
+    #contact { padding: 6rem 2rem; max-width: 600px; margin: 0 auto; }
+    #contact h2 { font-family: 'Playfair Display', serif; font-weight: 900; font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 0.5rem; }
+    #contact .contact-sub { font-family: 'Playfair Display', serif; font-style: italic; color: #6d4c41; margin-bottom: 2rem; font-size: 0.95rem; }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-group label { display: block; font-family: 'Inter', sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #6d4c41; margin-bottom: 0.5rem; }
+    .form-group input, .form-group textarea { width: 100%; padding: 0.75rem 1rem; font-family: 'Inter', sans-serif; font-size: 0.9rem; border: 1.5px solid #d0c8b8; background: transparent; color: #2d2926; transition: border-color 0.3s; outline: none; }
+    .form-group input:focus, .form-group textarea:focus { border-color: #c66a00; }
+    .form-group textarea { min-height: 120px; resize: vertical; }
+    .form-success { text-align: center; padding: 3rem; }
+    .form-success h3 { font-family: 'Playfair Display', serif; font-size: 2rem; color: #2d2926; }
+    .form-success p { font-family: 'Playfair Display', serif; font-style: italic; color: #6d4c41; }
+
+    /* ---- CART DRAWER ---- */
+    .cart-backdrop {
+      position: fixed; inset: 0; background: rgba(26,14,10,0.5); z-index: 300;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .cart-backdrop.open { opacity: 1; pointer-events: all; }
+    .cart-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: 380px; max-width: 92vw;
+      background: #f5f0e6; z-index: 310; padding: 2rem;
+      display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: -10px 0 40px rgba(0,0,0,0.2);
+    }
+    .cart-drawer.open { transform: translateX(0); }
+    .cart-items { flex: 1; overflow-y: auto; margin: 1.5rem 0; }
+    .cart-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.85rem 0; border-bottom: 1px solid #d0c8b8;
+    }
+
+    /* ---- FOOTER ---- */
+    #footer { background: #1a0e0a; color: #f5f0e6; padding: 6rem 2rem 2rem; text-align: center; }
+    #footer .footer-headline { font-family: 'Playfair Display', serif; font-weight: 900; font-size: clamp(3rem, 7vw, 6rem); line-height: 0.95; margin-bottom: 2rem; }
+    #footer .footer-brand { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.15em; color: #c66a00; margin-bottom: 2rem; }
+    #footer .footer-links a { font-family: 'Inter', sans-serif; font-size: 0.75rem; color: rgba(245,240,230,0.5); text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 1rem; transition: color 0.3s; }
+    #footer .footer-links a:hover { color: #c66a00; }
+    #footer .footer-tagline { font-family: 'Playfair Display', serif; font-style: italic; color: rgba(245,240,230,0.4); font-size: 0.85rem; margin-top: 3rem; }
+    #footer .footer-copy { font-family: 'Inter', sans-serif; font-size: 0.7rem; color: rgba(245,240,230,0.25); margin-top: 1rem; letter-spacing: 0.05em; }
+
+    /* ---- CHATBOT ---- */
+    .chat-fab {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 200;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: #c66a00; border: 2px solid #f5f0e6; cursor: pointer;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .chat-fab:hover { background: #6d4c41; transform: scale(1.08); }
+    .chat-fab svg { fill: #f5f0e6; }
+    .chat-window {
+      position: fixed; bottom: 5.75rem; right: 1.5rem; z-index: 200;
+      width: 340px; max-height: 440px; background: #f5f0e6;
+      border: 1.5px solid #d0c8b8; box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+      display: flex; flex-direction: column; overflow: hidden;
+      transform: translateY(20px); opacity: 0; pointer-events: none;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .chat-window.open { transform: translateY(0); opacity: 1; pointer-events: all; }
+    .chat-header { background: #1a0e0a; color: #f5f0e6; padding: 1rem 1.25rem; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1rem; }
+    .chat-header small { display: block; font-family: 'Inter', sans-serif; font-weight: 400; font-size: 0.7rem; color: #c66a00; margin-top: 2px; }
+    .chat-messages { flex: 1; padding: 1rem; overflow-y: auto; min-height: 200px; max-height: 280px; }
+    .chat-msg { margin-bottom: 0.75rem; max-width: 85%; padding: 0.6rem 0.9rem; font-family: 'Inter', sans-serif; font-size: 0.85rem; line-height: 1.5; border-radius: 12px; }
+    .chat-msg.user { background: #6d4c41; color: #f5f0e6; margin-left: auto; border-bottom-right-radius: 2px; }
+    .chat-msg.bot { background: #ebe3d5; color: #2d2926; margin-right: auto; border-bottom-left-radius: 2px; }
+    .chat-input-row { display: flex; border-top: 1.5px solid #d0c8b8; }
+    .chat-input-row input { flex: 1; padding: 0.75rem 1rem; border: none; background: transparent; font-family: 'Inter', sans-serif; font-size: 0.85rem; outline: none; }
+    .chat-input-row button { padding: 0.75rem 1.25rem; background: #6d4c41; color: #f5f0e6; border: none; font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: background 0.3s; }
+    .chat-input-row button:hover { background: #c66a00; }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 900px) {
+      .hero-container { grid-template-columns: 1fr; text-align: center; }
+      .hero-buttons { justify-content: center; }
+      .timeline-item { grid-template-columns: 1fr; gap: 1rem; }
+      .timeline-thumb { width: 100%; height: 180px; }
+      .visit-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      #navbar .nav-links a { display: none; }
+      .seat-grid { grid-template-columns: 1fr 1fr; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .gallery-card { width: 270px; }
+      .gallery-card .g-img { height: 320px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== INTRO ==================== -->
+  <div id="intro">
+    <div class="intro-text" id="introTxt1">Attendance?</div>
+    <div class="intro-text" id="introTxt2" style="margin-top:0.35rem">Optional.</div>
+    <div class="intro-line" id="introLine" style="margin-top:1.25rem"></div>
+    <div class="intro-brand" id="introBrand" style="margin-top:1.25rem">BACKBENCHERS<br>CAFÉ</div>
+    <div class="intro-sub" id="introSub">Sit wherever you want.</div>
+  </div>
+
+  <!-- ==================== NAVBAR ==================== -->
+  <nav id="navbar">
+    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">BACKBENCHERS CAFÉ</div>
+    <div class="nav-links">
+      <a href="#hero">Home</a>
+      <a href="#menu">Menu</a>
+      <a href="#story">Our Story</a>
+      <a href="#gallery-section">Gallery</a>
+      <a href="#visit">Visit</a>
+      <a href="#contact">Contact</a>
+      <button class="order-btn" onclick="toggleCart()">Order (<span id="cartCount">0</span>) →</button>
+    </div>
+  </nav>
+
+  <!-- ==================== HERO ==================== -->
+  <section id="hero">
+    <div class="hero-container">
+      <div>
+        <h1 class="hero-headline" id="heroH1">
+          GOOD COFFEE.<br><span class="accent">BAD ATTENDANCE.</span>
+        </h1>
+        <p class="hero-sub" id="heroSub">Welcome to Backbenchers Cafe.</p>
+        <p class="hero-tagline" id="heroTag">"Coffee, conversations and absolutely no front-row energy."</p>
+        <div class="hero-buttons" id="heroButtons">
+          <button class="btn-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Explore the Menu →</button>
+          <button class="btn-outline" onclick="document.getElementById('seat-picker').scrollIntoView({behavior:'smooth'})">Find Our Table →</button>
+        </div>
+      </div>
+
+      <div class="hero-visual" id="heroVisual">
+        <div class="hero-stamp">PRESENT?</div>
+        <div class="steam-overlay"><span></span><span></span><span></span></div>
+        <div class="hero-photo-frame" id="heroParallaxImg">
+          <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80" alt="Backbenchers Café Specialty Latte" />
+        </div>
+        <div class="hero-note">
+          <p>"Okay, you can stay. Assignments can wait →"</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MARQUEE ==================== -->
+  <div id="marquee">
+    <div class="marquee-track">
+      <span>COFFEE <span class="dot">•</span></span>
+      <span>CONVERSATIONS <span class="dot">•</span></span>
+      <span>CHAOS <span class="dot">•</span></span>
+      <span>REPEAT <span class="dot">•</span></span>
+      <span>BACKBENCHERS <span class="dot">•</span></span>
+      <span>NO ATTENDANCE REQUIRED <span class="dot">•</span></span>
+      <span>COFFEE <span class="dot">•</span></span>
+      <span>CONVERSATIONS <span class="dot">•</span></span>
+      <span>CHAOS <span class="dot">•</span></span>
+      <span>REPEAT <span class="dot">•</span></span>
+      <span>BACKBENCHERS <span class="dot">•</span></span>
+      <span>NO ATTENDANCE REQUIRED <span class="dot">•</span></span>
+    </div>
+  </div>
+
+  <!-- ==================== PHILOSOPHY ==================== -->
+  <section id="philosophy">
+    <img class="philo-bg" src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1400&q=80" alt="Roasted coffee beans" />
+    <div class="philo-inner">
+      <h2 id="philoH">WE NEVER LIKED<br>THE FRONT ROW<br>ANYWAY.</h2>
+      <p>Backbenchers was created for long conversations, unfinished assignments, spontaneous plans and coffee that deserves your attention.</p>
+      <div class="handwritten">"Assignments can wait →"</div>
+    </div>
+  </section>
+
+  <!-- ==================== COFFEE BREAK ==================== -->
+  <section id="coffee-break">
+    <h2>"You've been scrolling too seriously."</h2>
+    <p style="font-family:'Inter',sans-serif;color:#6d4c41;font-size:1rem;margin-bottom:1rem;">Click the cup to take a coffee break.</p>
+    <div style="position:relative;display:inline-block;">
+      <div class="cup-interactive" id="sipCup" onclick="takeSip()">
+        <div class="cup-liquid" id="cupLiquid" style="height:100%"></div>
+      </div>
+      <div class="cup-handle"></div>
+    </div>
+    <div class="sip-message" id="sipMsg"></div>
+    <button class="btn-primary" id="refillBtn" style="display:none;margin-top:1rem" onclick="refillCup()">GET ANOTHER →</button>
+  </section>
+
+  <!-- ==================== MENU ==================== -->
+  <section id="menu">
+    <h2>WHAT ARE<br>WE HAVING?</h2>
+    <div class="menu-categories">
+      <button class="active" onclick="filterMenu('all',this)">All</button>
+      <button onclick="filterMenu('coffee',this)">Coffee</button>
+      <button onclick="filterMenu('cold',this)">Cold</button>
+      <button onclick="filterMenu('breakfast',this)">Breakfast</button>
+      <button onclick="filterMenu('bakery',this)">Bakery</button>
+      <button onclick="filterMenu('dessert',this)">Dessert</button>
+    </div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </section>
+
+  <!-- ==================== SCROLL SEQUENCE ==================== -->
+  <section id="scroll-sequence">
+    <div class="scroll-pin" id="scrollPin">
+      <img class="seq-bg" id="seqBg1" src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1400&q=80" alt="Coffee beans" />
+      <img class="seq-bg" id="seqBg2" src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1400&q=80" alt="Coffee grind" />
+      <img class="seq-bg" id="seqBg3" src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=80" alt="Coffee brew" />
+      <img class="seq-bg" id="seqBg4" src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1400&q=80" alt="Backbenchers table" />
+
+      <div class="scroll-step-wrap">
+        <h2 style="font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(2.4rem,6vw,4.8rem);opacity:0;text-align:center;line-height:1;" id="seqTitle">FROM BEAN<br>TO BACKBENCH.</h2>
+      </div>
+      <div class="scroll-step-wrap">
+        <div class="scroll-step" id="step1" style="opacity:0">
+          <div class="step-num">01 — BEAN</div>
+          <h3>ROASTED SLOW</h3>
+          <p>Single-origin Arabica beans sourced for people who take their coffee seriously (even if not their 8 AM class).</p>
+        </div>
+      </div>
+      <div class="scroll-step-wrap">
+        <div class="scroll-step" id="step2" style="opacity:0">
+          <div class="step-num">02 — GRIND</div>
+          <h3>FRESHLY GROUND</h3>
+          <p>Dialed in every morning before anyone on campus is awake.</p>
+        </div>
+      </div>
+      <div class="scroll-step-wrap">
+        <div class="scroll-step" id="step3" style="opacity:0">
+          <div class="step-num">03 — BREW</div>
+          <h3>POURED WITH CARE</h3>
+          <p>Rich crema, velvety milk, zero shortcuts.</p>
+        </div>
+      </div>
+      <div class="scroll-step-wrap">
+        <div class="scroll-step" id="step4" style="opacity:0">
+          <div class="step-num">04 — BACKBENCH</div>
+          <h3>YOUR TABLE</h3>
+          <p>"Worth missing the first five minutes for."</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STORY ==================== -->
+  <section id="story">
+    <h2>IT STARTED<br>AT THE BACK.</h2>
+    <p style="font-family:'Playfair Display',serif;font-style:italic;color:#6d4c41;margin-bottom:3.5rem;">"Somewhere between skipped lectures, unfinished assignments and too many cups of coffee, Backbenchers became an idea."</p>
+
+    <div class="timeline-item" data-anim>
+      <div class="timeline-year">2023</div>
+      <div class="timeline-content">
+        <h3>The Idea</h3>
+        <p>"Probably discussed during a lecture."</p>
+      </div>
+      <div class="timeline-thumb">
+        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80" alt="2023 Idea" loading="lazy" />
+      </div>
+    </div>
+
+    <div class="timeline-item" data-anim>
+      <div class="timeline-year">2024</div>
+      <div class="timeline-content">
+        <h3>First Brew</h3>
+        <p>"Surprisingly good."</p>
+      </div>
+      <div class="timeline-thumb">
+        <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=600&q=80" alt="2024 First Brew" loading="lazy" />
+      </div>
+    </div>
+
+    <div class="timeline-item" data-anim>
+      <div class="timeline-year">2025</div>
+      <div class="timeline-content">
+        <h3>First Table</h3>
+        <p>"Immediately occupied for four hours."</p>
+      </div>
+      <div class="timeline-thumb">
+        <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=600&q=80" alt="2025 First Table" loading="lazy" />
+      </div>
+    </div>
+
+    <div class="timeline-item" data-anim style="border-bottom:none;">
+      <div class="timeline-year">2026</div>
+      <div class="timeline-content">
+        <h3>Backbenchers Café</h3>
+        <p>"No attendance required."</p>
+      </div>
+      <div class="timeline-thumb">
+        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80" alt="2026 Backbenchers Café" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HORIZONTAL PHOTO GALLERY ==================== -->
+  <section id="gallery-section">
+    <div class="gallery-header">
+      <h2>LIFE AT THE<br><span style="color:#c66a00;">BACK BENCH.</span></h2>
+      <p style="font-family:'Caveat',cursive;font-size:1.5rem;color:rgba(245,240,230,0.7);margin:0;">Scroll down to glide through →</p>
+    </div>
+    <div class="gallery-track" id="galleryTrack">
+      <div class="gallery-card">
+        <div class="g-img"><img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=700&q=80" alt="Latte art" loading="lazy" /></div>
+        <div class="g-cap">Tuesday, 11:42 AM</div>
+      </div>
+      <div class="gallery-card">
+        <div class="g-img"><img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=700&q=80" alt="Cafe interior" loading="lazy" /></div>
+        <div class="g-cap">Someone's third coffee.</div>
+      </div>
+      <div class="gallery-card">
+        <div class="g-img"><img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=80" alt="Espresso pour" loading="lazy" /></div>
+        <div class="g-cap">Assignment due at midnight.</div>
+      </div>
+      <div class="gallery-card">
+        <div class="g-img"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=700&q=80" alt="Fresh croissants" loading="lazy" /></div>
+        <div class="g-cap">Last bench pastry run.</div>
+      </div>
+      <div class="gallery-card">
+        <div class="g-img"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=80" alt="Friends at cafe" loading="lazy" /></div>
+        <div class="g-cap">Still here.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TESTIMONIALS ==================== -->
+  <section id="testimonials">
+    <div id="testimonialContent">
+      <div class="testimonial-quote" id="tQuote">"Came for coffee. Missed the lecture."</div>
+      <div class="testimonial-stars" id="tStars">★★★★★</div>
+      <div class="testimonial-author" id="tAuthor">— Probably a student</div>
+    </div>
+  </section>
+
+  <!-- ==================== SEAT PICKER ==================== -->
+  <section id="seat-picker">
+    <h2>PICK YOUR SEAT.</h2>
+    <div class="seat-grid">
+      <div class="seat-card" onclick="pickSeat(this)">
+        <h3>🪟 Window Seat</h3>
+        <p>"For pretending to study."</p>
+      </div>
+      <div class="seat-card" onclick="pickSeat(this)">
+        <h3>🌑 Back Corner</h3>
+        <p>"Professional procrastination zone."</p>
+      </div>
+      <div class="seat-card" onclick="pickSeat(this)">
+        <h3>🪑 Big Table</h3>
+        <p>"Group project that becomes gossip."</p>
+      </div>
+      <div class="seat-card" onclick="pickSeat(this)">
+        <h3>☕ Coffee Bar</h3>
+        <p>"For people actually interested in coffee."</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VISIT ==================== -->
+  <section id="visit">
+    <div class="visit-grid">
+      <div class="visit-info">
+        <h2>YOU KNOW<br>WHERE TO FIND US.</h2>
+        <div class="open-badge"><span class="dot"></span> OPEN NOW</div>
+        <p style="margin-top:1.5rem">
+          <strong>Address:</strong><br>
+          Near the campus gate, behind the library nobody uses.<br><br>
+          <strong>Hours:</strong><br>
+          Mon–Sat: 8 AM – 11 PM<br>
+          Sunday: 10 AM – 9 PM<br><br>
+        </p>
+        <button class="btn-primary" style="background:#c66a00;margin-right:0.5rem" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get Directions →</button>
+        <button class="btn-outline" style="border-color:#f5f0e6;color:#f5f0e6;" onclick="toggleChat()">Ask Barista →</button>
+      </div>
+      <div class="visit-photo">
+        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80" alt="Backbenchers Café Interior" loading="lazy" />
+        <div class="visit-pin">📍 Campus Back Gate • 2 mins from Lecture Hall 3</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CONTACT ==================== -->
+  <section id="contact">
+    <h2>TALK TO US.</h2>
+    <p class="contact-sub">"Complaints, compliments, coffee recommendations or assignment excuses."</p>
+    <form id="contactForm" onsubmit="submitContact(event)">
+      <div class="form-group"><label>Name</label><input id="cName" type="text" required /></div>
+      <div class="form-group"><label>Email</label><input id="cEmail" type="email" required /></div>
+      <div class="form-group"><label>Phone</label><input id="cPhone" type="tel" /></div>
+      <div class="form-group"><label>Message</label><textarea id="cMessage" required></textarea></div>
+      <button type="submit" class="btn-primary" style="width:100%">Send Message →</button>
+    </form>
+    <div class="form-success" id="formSuccess" style="display:none">
+      <h3>MESSAGE SENT.</h3>
+      <p>"We'll reply before your professor does."</p>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer id="footer">
+    <div class="footer-headline">SEE YOU<br>AT THE BACK.</div>
+    <div class="footer-brand">BACKBENCHERS CAFÉ</div>
+    <div class="footer-links">
+      <a href="#menu">Menu</a>
+      <a href="#story">Story</a>
+      <a href="#gallery-section">Gallery</a>
+      <a href="#visit">Visit</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="footer-tagline">"Built for coffee drinkers and professional procrastinators."</div>
+    <div class="footer-copy">© 2026 BACKBENCHERS CAFÉ • <a href="/admin.html" style="color:rgba(245,240,230,0.35);text-decoration:none;" title="Secret Admin Portal">🔒 Staff</a></div>
+  </footer>
+
+  <!-- ==================== CART DRAWER ==================== -->
+  <div class="cart-backdrop" id="cartBackdrop" onclick="toggleCart()"></div>
+  <div class="cart-drawer" id="cartDrawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.6rem;margin:0;">Your Order</h3>
+      <button onclick="toggleCart()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">×</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <p style="color:#6d4c41;font-style:italic;">Your tray is empty. Grab a coffee!</p>
+    </div>
+    <div style="border-top:1.5px solid #d0c8b8;padding-top:1rem;">
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1.1rem;margin-bottom:1rem;">
+        <span>Subtotal</span>
+        <span id="cartSubtotal">₹0</span>
+      </div>
+      <button class="btn-primary" style="width:100%" onclick="checkoutOrder()">CHECKOUT →</button>
+    </div>
+  </div>
+
+  <!-- ==================== CHATBOT FAB ==================== -->
+  <button class="chat-fab" id="chatFab" onclick="toggleChat()" title="Chat with Backbenchers Bot">
+    <svg width="24" height="24" viewBox="0 0 24 24"><path d="M18 2H6a2 2 0 00-2 2v16l4-4h10a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
+  </button>
+  <div class="chat-window" id="chatWindow">
+    <div class="chat-header">
+      Backbenchers Bot ☕
+      <small>Ask about the menu, seats, or excuses</small>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg bot">Hey! Welcome to Backbenchers Café. Want a coffee recommendation or an excuse for skipping the 8 AM?</div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendChat()" />
+      <button onclick="sendChat()">Send</button>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // ========== INTRO ANIMATION (crisp ~2.4s) ==========
+    (function() {
+      var tl = gsap.timeline({
+        onComplete: function() {
+          document.getElementById('intro').style.display = 'none';
+        }
+      });
+      tl.to('#introTxt1', { opacity: 1, duration: 0.45, delay: 0.15 })
+        .to('#introTxt1', { opacity: 0, duration: 0.25, delay: 0.35 })
+        .to('#introTxt2', { opacity: 1, duration: 0.4 })
+        .to('#introTxt2', { opacity: 0, duration: 0.25, delay: 0.35 })
+        .to('#introLine', { scaleX: 1, duration: 0.4, ease: 'power2.out' })
+        .to('#introBrand', { opacity: 1, y: 0, duration: 0.5 }, '-=0.15')
+        .to('#introSub', { opacity: 1, duration: 0.35 })
+        .to('#intro', { opacity: 0, duration: 0.45, delay: 0.35 });
+    })();
+
+    // ========== NAVBAR SCROLL ==========
+    window.addEventListener('scroll', function() {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ========== HERO ANIMATIONS & MOUSE PARALLAX ==========
+    gsap.from('#heroH1', { opacity: 0, y: 50, duration: 0.9, delay: 2.8, ease: 'power3.out' });
+    gsap.from('#heroSub', { opacity: 0, y: 25, duration: 0.7, delay: 3.1, ease: 'power3.out' });
+    gsap.from('#heroTag', { opacity: 0, duration: 0.7, delay: 3.25 });
+    gsap.from('#heroButtons', { opacity: 0, y: 20, duration: 0.7, delay: 3.35 });
+    gsap.from('#heroVisual', { opacity: 0, scale: 0.92, duration: 0.9, delay: 3.0, ease: 'power3.out' });
+
+    document.getElementById('hero').addEventListener('mousemove', function(e) {
+      var x = (e.clientX / window.innerWidth - 0.5) * 18;
+      var y = (e.clientY / window.innerHeight - 0.5) * 18;
+      gsap.to('#heroParallaxImg', { x: x, y: y, duration: 0.6, ease: 'power2.out' });
+      gsap.to('.hero-note', { x: -x * 0.6, y: -y * 0.6, duration: 0.6, ease: 'power2.out' });
+    });
+
+    // ========== PHILOSOPHY SCROLL REVEAL ==========
+    gsap.from('#philoH', {
+      scrollTrigger: { trigger: '#philosophy', start: 'top 80%' },
+      opacity: 0, y: 60, duration: 0.9, ease: 'power3.out'
+    });
+
+    // ========== COFFEE BREAK ==========
+    var sipCount = 0;
+    var sipMessages = ['Nice.', 'Another sip?', 'Okay, save some.', 'You finished it.'];
+    function takeSip() {
+      if (sipCount >= 4) return;
+      sipCount++;
+      var pct = Math.max(0, 100 - sipCount * 25);
+      document.getElementById('cupLiquid').style.height = pct + '%';
+      document.getElementById('sipMsg').textContent = sipMessages[sipCount - 1];
+      gsap.fromTo('#sipCup', { rotate: -3 }, { rotate: 0, duration: 0.25, ease: 'back.out(2)' });
+      if (sipCount >= 4) {
+        document.getElementById('refillBtn').style.display = 'inline-block';
+      }
+    }
+    function refillCup() {
+      sipCount = 0;
+      document.getElementById('cupLiquid').style.height = '100%';
+      document.getElementById('sipMsg').textContent = '';
+      document.getElementById('refillBtn').style.display = 'none';
+    }
+
+    // ========== MENU WITH PHOTOGRAPHY ==========
+    var menuItems = [
+      { name: 'Backbencher Latte', price: '₹220', desc: 'Espresso, milk and absolutely no plans for the 8 AM lecture.', cat: 'coffee', img: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=700&q=80' },
+      { name: 'Proxy Espresso', price: '₹140', desc: 'One shot. Full attendance.', cat: 'coffee', img: 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=700&q=80' },
+      { name: 'Bunk Cold Brew', price: '₹210', desc: 'For lectures you weren\'t planning on attending anyway.', cat: 'cold', img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=700&q=80' },
+      { name: 'Assignment Extension', price: '₹240', desc: 'Mocha, chocolate and emotional support.', cat: 'coffee', img: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=700&q=80' },
+      { name: 'Last Bench Croissant', price: '₹180', desc: 'Flaky, buttery and best enjoyed during someone else\'s presentation.', cat: 'bakery', img: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=700&q=80' },
+      { name: 'Detention Brownie', price: '₹160', desc: 'Rich enough to make you forget your GPA.', cat: 'dessert', img: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=700&q=80' },
+      { name: 'Roll Call Rolls', price: '₹150', desc: 'Cinnamon rolls, present and accounted for.', cat: 'breakfast', img: 'https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=700&q=80' },
+      { name: 'Iced Bunk-uccino', price: '₹230', desc: 'Cold, creamy and completely irresponsible.', cat: 'cold', img: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=700&q=80' },
+      { name: 'Campus Toast', price: '₹130', desc: 'Avocado toast for the student budget.', cat: 'breakfast', img: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=700&q=80' },
+    ];
+
+    function renderMenu(filter) {
+      var grid = document.getElementById('menuGrid');
+      grid.innerHTML = '';
+      var items = filter === 'all' ? menuItems : menuItems.filter(function(i) { return i.cat === filter; });
+      items.forEach(function(item) {
+        var div = document.createElement('div');
+        div.className = 'menu-item';
+        div.innerHTML =
+          '<div class="menu-img-wrap"><img src="' + item.img + '" alt="' + item.name + '" loading="lazy" /></div>' +
+          '<div class="menu-body">' +
+            '<button class="add-btn" onclick="event.stopPropagation();addToCart(\'' + item.name.replace(/'/g, "\\'") + '\',' + parseInt(item.price.replace('₹','')) + ')">+</button>' +
+            '<h3>' + item.name + '</h3>' +
+            '<p class="price">' + item.price + '</p>' +
+            '<p class="desc">"' + item.desc + '"</p>' +
+          '</div>';
+        grid.appendChild(div);
+      });
+      gsap.from('.menu-item', { opacity: 0, y: 24, duration: 0.45, stagger: 0.06, ease: 'power2.out' });
+    }
+    function filterMenu(cat, btn) {
+      document.querySelectorAll('.menu-categories button').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderMenu(cat);
+    }
+    renderMenu('all');
+
+    // ========== CART DRAWER ==========
+    var cart = [];
+    function toggleCart() {
+      document.getElementById('cartDrawer').classList.toggle('open');
+      document.getElementById('cartBackdrop').classList.toggle('open');
+    }
+    function addToCart(name, price) {
+      var existing = cart.find(function(c) { return c.name === name; });
+      if (existing) { existing.qty++; } else { cart.push({ name: name, price: price, qty: 1 }); }
+      renderCart();
+      gsap.fromTo('.order-btn', { scale: 1.15 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
+    }
+    function updateQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+    function renderCart() {
+      var count = cart.reduce(function(s, i) { return s + i.qty; }, 0);
+      var sub = cart.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
+      document.getElementById('cartCount').textContent = count;
+      document.getElementById('cartSubtotal').textContent = '₹' + sub;
+      var container = document.getElementById('cartItems');
+      if (!cart.length) {
+        container.innerHTML = '<p style="color:#6d4c41;font-style:italic;">Your tray is empty. Grab a coffee!</p>';
+        return;
+      }
+      container.innerHTML = cart.map(function(c, i) {
+        return '<div class="cart-row">' +
+          '<div><strong>' + c.name + '</strong><br><small style="color:#6d4c41">₹' + c.price + '</small></div>' +
+          '<div style="display:flex;align-items:center;gap:0.5rem;">' +
+            '<button onclick="updateQty(' + i + ',-1)" style="width:24px;height:24px;border:1px solid #6d4c41;background:none;cursor:pointer;">-</button>' +
+            '<span>' + c.qty + '</span>' +
+            '<button onclick="updateQty(' + i + ',1)" style="width:24px;height:24px;border:1px solid #6d4c41;background:none;cursor:pointer;">+</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+    function checkoutOrder() {
+      if (!cart.length) return;
+      fetch('/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: cart, seat: selectedSeat })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var orderId = data.order_id || 'BB-LOCAL';
+        document.getElementById('cartItems').innerHTML =
+          '<div style="text-align:center;padding:2rem 0;"><h4 style="font-family:\'Playfair Display\',serif;font-size:1.5rem;margin:0 0 0.5rem;">ORDER CONFIRMED ☕</h4><p style="font-weight:700;color:#c66a00;margin:0 0 0.5rem;">Order #' + orderId + ' • ' + selectedSeat + '</p><p style="color:#6d4c41;font-style:italic;">Ready in ~' + (data.eta_minutes || 8) + ' mins. Stay right where you are.</p></div>';
+        cart = [];
+        document.getElementById('cartCount').textContent = '0';
+        document.getElementById('cartSubtotal').textContent = '₹0';
+      })
+      .catch(function() {
+        document.getElementById('cartItems').innerHTML =
+          '<div style="text-align:center;padding:2rem 0;"><h4 style="font-family:\'Playfair Display\',serif;font-size:1.5rem;margin:0 0 0.5rem;">ORDER CONFIRMED ☕</h4><p style="color:#6d4c41;font-style:italic;">Head to ' + selectedSeat + '. We\'ll bring it over.</p></div>';
+        cart = [];
+        document.getElementById('cartCount').textContent = '0';
+        document.getElementById('cartSubtotal').textContent = '₹0';
+      });
+    }
+
+    // ========== SCROLL SEQUENCE WITH CROSSFADING IMAGES ==========
+    (function() {
+      var tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#scroll-sequence',
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1,
+          pin: '#scrollPin',
+        }
+      });
+      tl.to('#seqTitle', { opacity: 1, duration: 1 })
+        .to('#seqTitle', { opacity: 0, duration: 0.5 }, '+=0.4')
+        .to(['#step1', '#seqBg1'], { opacity: 1, scale: 1, duration: 1 })
+        .to(['#step1', '#seqBg1'], { opacity: 0, duration: 0.5 }, '+=0.4')
+        .to(['#step2', '#seqBg2'], { opacity: 1, scale: 1, duration: 1 })
+        .to(['#step2', '#seqBg2'], { opacity: 0, duration: 0.5 }, '+=0.4')
+        .to(['#step3', '#seqBg3'], { opacity: 1, scale: 1, duration: 1 })
+        .to(['#step3', '#seqBg3'], { opacity: 0, duration: 0.5 }, '+=0.4')
+        .to(['#step4', '#seqBg4'], { opacity: 1, scale: 1, duration: 1 });
+    })();
+
+    // ========== HORIZONTAL PHOTO GALLERY ==========
+    (function() {
+      var track = document.getElementById('galleryTrack');
+      gsap.to(track, {
+        x: function() { return -(track.scrollWidth - window.innerWidth + 60); },
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#gallery-section',
+          pin: true,
+          scrub: 1,
+          end: function() { return '+=' + (track.scrollWidth - window.innerWidth); },
+          invalidateOnRefresh: true
+        }
+      });
+    })();
+
+    // ========== STORY TIMELINE REVEAL ==========
+    document.querySelectorAll('.timeline-item[data-anim]').forEach(function(el) {
+      gsap.from(el, {
+        scrollTrigger: { trigger: el, start: 'top 85%' },
+        opacity: 0, y: 30, duration: 0.7, ease: 'power2.out'
+      });
+    });
+
+    // ========== TESTIMONIALS ROTATION ==========
+    var testimonials = [
+      { q: '"Came for coffee. Missed the lecture."', a: '— Probably a student', s: '★★★★★' },
+      { q: '"Best place to finish an assignment you started three weeks ago."', a: '— A regular', s: '★★★★★' },
+      { q: '"The Wi-Fi password is longer than my attention span."', a: '— Anonymous', s: '★★★★☆' },
+      { q: '"I don\'t always go to class, but when I do, I go here first."', a: '— A legend', s: '★★★★★' },
+    ];
+    var tIdx = 0;
+    setInterval(function() {
+      tIdx = (tIdx + 1) % testimonials.length;
+      var t = testimonials[tIdx];
+      gsap.to('#testimonialContent', {
+        opacity: 0, duration: 0.3,
+        onComplete: function() {
+          document.getElementById('tQuote').textContent = t.q;
+          document.getElementById('tAuthor').textContent = t.a;
+          document.getElementById('tStars').textContent = t.s;
+          gsap.to('#testimonialContent', { opacity: 1, duration: 0.3 });
+        }
+      });
+    }, 4000);
+
+    // ========== SEAT PICKER ==========
+    var selectedSeat = 'Back Corner';
+    function pickSeat(el) {
+      document.querySelectorAll('.seat-card').forEach(function(c) { c.classList.remove('selected'); });
+      el.classList.add('selected');
+      var h3 = el.querySelector('h3');
+      if (h3) selectedSeat = h3.textContent.replace(/^[^\w]+/, '').trim();
+      gsap.fromTo(el, { scale: 0.95 }, { scale: 1, duration: 0.3, ease: 'back.out(2)' });
+    }
+
+    // ========== CONTACT FORM ==========
+    function submitContact(e) {
+      e.preventDefault();
+      var payload = {
+        name: document.getElementById('cName').value,
+        email: document.getElementById('cEmail').value,
+        phone: document.getElementById('cPhone').value,
+        message: document.getElementById('cMessage').value
+      };
+      fetch('/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .finally(function() {
+        document.getElementById('contactForm').style.display = 'none';
+        document.getElementById('formSuccess').style.display = 'block';
+        gsap.from('#formSuccess', { opacity: 0, y: 20, duration: 0.6 });
+      });
+    }
+
+    // ========== CHATBOT ==========
+    var chatHistory = [];
+    function toggleChat() {
+      document.getElementById('chatWindow').classList.toggle('open');
+    }
+    function sendChat() {
+      var input = document.getElementById('chatInput');
+      var msg = input.value.trim();
+      if (!msg) return;
+      appendMsg(msg, 'user');
+      chatHistory.push({ role: 'user', content: msg });
+      input.value = '';
+      var typingEl = appendMsg('Brewing a reply...', 'bot');
+      fetch('/llm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: msg, history: chatHistory.slice(-6) })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var reply = data.answer || 'Grab a Backbencher Latte and take the corner seat!';
+        typingEl.textContent = reply;
+        chatHistory.push({ role: 'assistant', content: reply });
+      })
+      .catch(function() {
+        typingEl.textContent = '☕ Oops! The barista is on a break. Try again later.';
+      });
+    }
+    function appendMsg(text, role) {
+      var container = document.getElementById('chatMessages');
+      var div = document.createElement('div');
+      div.className = 'chat-msg ' + role;
+      div.textContent = text;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      return div;
+    }
+
+    // ========== FOOTER REVEAL ==========
+    gsap.from('.footer-headline', {
+      scrollTrigger: { trigger: '#footer', start: 'top 80%' },
+      opacity: 0, y: 50, duration: 0.9, ease: 'power3.out'
+    });
+  </script>
+</body>
+</html>

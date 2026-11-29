@@ -1,0 +1,19 @@
+# Core Backend & API
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0,<3.0.0
+email-validator>=2.2.0
+httpx>=0.27.0
+
+# Local LLM Client (Ollama)
+ollama>=0.4.0
+
+# Testing
+pytest>=8.0.0
+
+# Optional: HuggingFace Transformers local fallback (e.g., cerebras/Cerebras-GPT-1B)
+# Uncomment if you want to run HuggingFace models directly without Ollama:
+# torch>=2.2.0
+# transformers>=4.40.0
+# accelerate>=0.29.0
+# sentencepiece>=0.2.0
